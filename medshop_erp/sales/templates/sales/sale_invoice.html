@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Invoice - {{ sale.bill_number }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        h2,
+        h3 {
+            margin: 5px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th,
+        td {
+            border: 1px solid #000;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .header,
+        .footer {
+            margin-bottom: 20px;
+        }
+
+        .totals {
+            text-align: right;
+            margin-top: 20px;
+        }
+
+        .print-button {
+            margin-top: 10px;
+        }
+
+        @media print {
+            .print-button {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h2>{{ shop_info.name }}</h2>
+        <p>{{ shop_info.address }}</p>
+        <p>GSTIN: {{ shop_info.gstin }}</p>
+        <p>Phone: {{ shop_info.phone }}</p>
+    </div>
+    {% if shop_info.business_type == 'wholesale' %}
+    <p style="color:green;">Wholesale Invoice</p>
+    {% elif shop_info.business_type == 'retail' %}
+    <p style="color:blue;">Retail Invoice</p>
+    {% else %}
+    <p style="color:orange;">Distributor Invoice</p>
+    {% endif %}
+
+    <h3>Invoice #: {{ sale.bill_number }}</h3>
+    <p>Date: {{ sale.date }}</p>
+    <p>
+        Customer:
+        {% if sale.customer %}
+        {{ sale.customer.name }}
+        {% else %}
+        Walk-in
+        {% endif %}
+    </p>
+
+    <div>
+        <strong>Seller GSTIN:</strong> {{ shop_info.gstin }}<br>
+        <strong>Customer GSTIN:</strong>
+        {% if sale.customer and sale.customer.gstin %}
+        {{ sale.customer.gstin }}
+        {% else %}
+        --
+        {% endif %}
+    </div>
+
+
+    <table>
+        <thead>
+            <tr>
+                <th>Sr.</th>
+                <th>Product</th>
+                <th>HSN</th>
+                <th>Batch</th>
+                <th>Expiry</th>
+                <th>Qty</th>
+                <th>Unit Price</th>
+                <th>GST %</th>
+                <th>Taxable</th>
+                <th>CGST</th>
+                <th>SGST</th>
+                <th>IGST</th>
+                <th>Line Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ item.product.name }}</td>
+                <td>{{ item.product.hsn_code }}</td>
+                <td>{{ item.product.batch_number|default:"-" }}</td>
+                <td>{{ item.product.expiry_date|default:"-" }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.price|floatformat:2 }}</td>
+                <td>{{ item.gst_rate|floatformat:2 }}</td>
+                <td>{{ item.total_price|floatformat:2 }}</td>
+                <td>{{ item.cgst_amount|floatformat:2 }}</td>
+                <td>{{ item.sgst_amount|floatformat:2 }}</td>
+                <td>{{ item.igst_amount|floatformat:2 }}</td>
+                <td>
+                    {{ item.total_price|add:item.cgst_amount|add:item.sgst_amount|add:item.igst_amount|floatformat:2 }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="8"><strong>Totals</strong></td>
+                <td><strong>{{ subtotal|floatformat:2 }}</strong></td>
+                <td><strong>{{ cgst|floatformat:2 }}</strong></td>
+                <td><strong>{{ sgst|floatformat:2 }}</strong></td>
+                <td><strong>{{ igst|floatformat:2 }}</strong></td>
+                <td><strong>{{ total|floatformat:2 }}</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+
+
+    {% comment %}
+    Calculate GST values (example with 12% total GST = 6% CGST + 6% SGST).
+    Adjust or move logic to view if you want more flexibility.
+    {% endcomment %}
+
+    <!-- <p>DEBUG1: subtotal={{ subtotal }}, cgst={{ cgst }}, sgst={{ sgst }}, total={{ total }}</p> -->
+
+
+
+    <div class="totals">
+        <p>Subtotal: ₹{{ subtotal|floatformat:2 }}</p>
+        <p>CGST (6%): ₹{{ cgst|floatformat:2 }}</p>
+        <p>SGST (6%): ₹{{ sgst|floatformat:2 }}</p>
+        <p><strong>Total: ₹{{ total|floatformat:2 }}</strong></p>
+    </div>
+
+    <!-- <p>DEBUG2: subtotal={{ subtotal }}, cgst={{ cgst }}, sgst={{ sgst }}, total={{ total }}</p> -->
+
+
+    <button class="print-button" onclick="window.print()">Print Invoice</button>
+</body>
+
+</html>

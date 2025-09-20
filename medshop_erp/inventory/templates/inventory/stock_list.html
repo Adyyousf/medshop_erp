@@ -1,0 +1,63 @@
+    <nav>
+        <a href="{% url 'home' %}">Home</a> |
+        <a href="{% url 'new_sale' %}">New Sale</a> |
+        <a href="{% url 'new_purchase' %}">New Purchase</a> |
+        <a href="{% url 'stock_list' %}">Stock</a> |
+        <a href="{% url 'product_list' %}">Products</a> |
+        <a href="{% url 'customer_list' %}">Customers</a> |
+        <a href="{% url 'vendor_list' %}">Vendors</a> |
+        <a href="{% url 'analytics_dashboard' %}">Analytics</a> |
+        <form action="{% url 'logout' %}" method="post" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" style="background:none; border:none; color:blue; cursor:pointer;">Logout</button>
+        </form>
+    </nav>
+
+<h2>Stock List</h2>
+
+<!-- Simple search/filter form -->
+<form method="get">
+    <input type="text" name="q" placeholder="Search by name/code/brand..." value="{{ query }}">
+    <label><input type="checkbox" name="expiring" {% if show_expiring %}checked{% endif %}>Expiring Soon</label>
+    <label><input type="checkbox" name="low" {% if show_low %}checked{% endif %}>Low Stock</label>
+    <button type="submit">Filter</button>
+    <a href="{% url 'stock_list' %}">(Show All)</a>
+</form>
+
+<table border="1" cellpadding="4">
+    <tr>
+        <th>Product</th>
+        <th>Batch</th>
+        <th>Expiry</th>
+        <th>Quantity</th>
+        <th>Brand</th>
+        <th>Unit Price</th>
+    </tr>
+    {% for p in products %}
+    <tr
+        {% if p.is_low %} style="background-color: #ffd6d6;" {% endif %}
+        {% if p.is_expiring %} style="border: 2px solid orange;" {% endif %}
+    >
+        <td>{{ p.name }} [{{ p.code }}]</td>
+        <td>{{ p.batch_number }}</td>
+        <td>
+            {% if p.expiry_date %}
+                {{ p.expiry_date }}
+                {% if p.is_expiring %}
+                    <strong style="color:orange;">(Expiring!)</strong>
+                {% endif %}
+            {% else %}--{% endif %}
+        </td>
+        <td>
+            {{ p.quantity }}
+            {% if p.is_low %}
+                <strong style="color:red;">(Low!)</strong>
+            {% endif %}
+        </td>
+        <td>{{ p.brand }}</td>
+        <td>{{ p.unit_price }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No products found.</td></tr>
+    {% endfor %}
+</table>

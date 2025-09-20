@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<!-- Add this in <head> or just before </body> -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<body>
+        <nav>
+        <a href="{% url 'home' %}">Home</a> |
+        <a href="{% url 'new_sale' %}">New Sale</a> |
+        <a href="{% url 'new_purchase' %}">New Purchase</a> |
+        <a href="{% url 'stock_list' %}">Stock</a> |
+        <a href="{% url 'product_list' %}">Products</a> |
+        <a href="{% url 'customer_list' %}">Customers</a> |
+        <a href="{% url 'vendor_list' %}">Vendors</a> |
+        <a href="{% url 'analytics_dashboard' %}">Analytics</a> |
+        <form action="{% url 'logout' %}" method="post" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" style="background:none; border:none; color:blue; cursor:pointer;">Logout</button>
+        </form>
+    </nav>
+    <h2>ERP Dashboard</h2>
+<ul>
+    <li>Total Sales: {{ sales_count }}</li>
+    <li>Total Purchases: {{ purchase_count }}</li>
+    <li>Products Low on Stock: {{ low_stock_count }}</li>
+    <li>Products Expiring Soon: {{ expiring_count }}</li>
+</ul>
+
+<div class="charts" style="width: 500px; ">
+    <h2>Monthly Sales (Last 6 Months)</h2>
+<canvas id="monthlySalesChart" width="100" height="100"></canvas>
+</div>
+
+<div class="charts" style="width: 500px;">
+    <h2>Top 5 Selling Products</h2>
+    <canvas id="topProductsChart" width="800" height="400"></canvas>
+</div>
+
+<script>
+    // Prepare data for Monthly Sales Chart
+    const monthlySalesLabels = [
+        {% for data in monthly_sales %}
+            "{{ data.month|date:'M Y' }}",
+        {% endfor %}
+    ];
+    const monthlySalesData = [
+        {% for data in monthly_sales %}
+            {{ data.total|default:0 }},
+        {% endfor %}
+    ];
+
+    const ctxSales = document.getElementById('monthlySalesChart').getContext('2d');
+    const monthlySalesChart = new Chart(ctxSales, {
+        type: 'bar',
+        data: {
+            labels: monthlySalesLabels,
+            datasets: [{
+                label: 'Sales Amount (₹)',
+                data: monthlySalesData,
+                backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1,
+            }]
+        },
+        options: {
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+
+    // Prepare data for Top Products Chart
+    const topProductsLabels = [
+        {% for prod in top_products %}
+            "{{ prod.product__name }}",
+        {% endfor %}
+    ];
+    const topProductsData = [
+        {% for prod in top_products %}
+            {{ prod.total_qty }},
+        {% endfor %}
+    ];
+
+    const ctxProducts = document.getElementById('topProductsChart').getContext('2d');
+    const topProductsChart = new Chart(ctxProducts, {
+        type: 'pie',
+        data: {
+            labels: topProductsLabels,
+            datasets: [{
+                label: 'Quantity Sold',
+                data: topProductsData,
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.7)',
+                    'rgba(54, 162, 235, 0.7)',
+                    'rgba(255, 206, 86, 0.7)',
+                    'rgba(75, 192, 192, 0.7)',
+                    'rgba(153, 102, 255, 0.7)',
+                ],
+                borderColor: '#fff',
+                borderWidth: 1,
+                width : 100,
+                height : 100
+            }]
+        }
+    });
+</script>
+
+<a href="{% url 'sales_report' %}">Sales Report</a> |
+<a href="{% url 'top_products' %}">Top Selling Products</a> |
+<a href="{% url 'stock_aging' %}">Stock Aging</a> |
+<a href="{% url 'balances_report' %}">Outstanding Balances</a>
+</body>
+</html>
+
+

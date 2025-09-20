@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Sale Successful</title>
+</head>
+<body>
+  <h2>Sale Recorded Successfully!</h2>
+  <p>Bill Number: {{ sale.bill_number }}</p>
+  <p>Date: {{ sale.date }}</p>
+  <p>Total Amount (₹): {{ sale.total_amount|floatformat:2 }}</p>
+
+  <!-- Link to print the GST invoice -->
+  <p>
+    <a href="{% url 'sale_invoice' sale.id %}" target="_blank">Print GST Invoice</a>
+  </p>
+
+  <p>
+    <a href="{% url 'new_sale' %}">Record Another Sale</a> |
+    <a href="{% url 'home' %}">Back to Dashboard</a>
+  </p>
+</body>
+</html>

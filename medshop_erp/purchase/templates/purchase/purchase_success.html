@@ -1,0 +1,6 @@
+<h2>Purchase Recorded!</h2>
+<p>Invoice: {{ purchase.invoice_number }}</p>
+<p>Vendor: {{ purchase.vendor.name }}</p>
+<p>Total Amount: ₹{{ purchase.total_amount|floatformat:2 }}</p>
+<a href="{% url 'new_purchase' %}">Add another Purchase</a> |
+<a href="{% url 'home' %}">Back to Dashboard</a>

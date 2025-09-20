@@ -1,0 +1,21 @@
+<h2>Outstanding Customer Balances</h2>
+<table>
+    <tr><th>Name</th><th>Outstanding Due</th></tr>
+    {% for c in customers %}
+    <tr>
+        <td>{{ c.name }}</td>
+        <td>{{ c.outstanding_due }}</td>
+    </tr>
+    {% endfor %}
+</table>
+<h2>Outstanding Vendor Balances</h2>
+<table>
+    <tr><th>Name</th><th>Outstanding Due</th></tr>
+    {% for v in vendors %}
+    <tr>
+        <td>{{ v.name }}</td>
+        <td>{{ v.outstanding_due }}</td>
+    </tr>
+    {% endfor %}
+</table>
+<a href="{% url 'analytics_dashboard' %}">Back to Dashboard</a>

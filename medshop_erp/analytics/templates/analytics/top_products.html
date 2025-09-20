@@ -1,0 +1,11 @@
+<h2>Top Selling Products</h2>
+<table>
+    <tr><th>Product</th><th>Total Sold</th></tr>
+    {% for row in product_stats %}
+    <tr>
+        <td>{{ row.product__name }}</td>
+        <td>{{ row.total_sold }}</td>
+    </tr>
+    {% endfor %}
+</table>
+<a href="{% url 'analytics_dashboard' %}">Back to Dashboard</a>

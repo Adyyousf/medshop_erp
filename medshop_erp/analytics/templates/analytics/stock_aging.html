@@ -1,0 +1,12 @@
+<h2>Stock Aging</h2>
+<table>
+    <tr><th>Name</th><th>Qty</th><th>Expiry Date</th></tr>
+    {% for p in products %}
+    <tr>
+        <td>{{ p.name }}</td>
+        <td>{{ p.quantity }}</td>
+        <td>{{ p.expiry_date|default:'-' }}</td>
+    </tr>
+    {% endfor %}
+</table>
+<a href="{% url 'analytics_dashboard' %}">Back to Dashboard</a>

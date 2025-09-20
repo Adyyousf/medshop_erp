@@ -1,0 +1,46 @@
+    <nav>
+        <a href="{% url 'home' %}">Home</a> |
+        <a href="{% url 'new_sale' %}">New Sale</a> |
+        <a href="{% url 'new_purchase' %}">New Purchase</a> |
+        <a href="{% url 'stock_list' %}">Stock</a> |
+        <a href="{% url 'product_list' %}">Products</a> |
+        <a href="{% url 'customer_list' %}">Customers</a> |
+        <a href="{% url 'vendor_list' %}">Vendors</a> |
+        <a href="{% url 'analytics_dashboard' %}">Analytics</a> |
+        <form action="{% url 'logout' %}" method="post" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" style="background:none; border:none; color:blue; cursor:pointer;">Logout</button>
+        </form>
+    </nav>
+<h2>Vendors</h2>
+
+<form method="get">
+    <input type="text" name="q" placeholder="Search vendors..." value="{{ query }}">
+    <button type="submit">Search</button>
+    <a href="{% url 'vendor_create' %}">Add New Vendor</a>
+</form>
+
+<table border="1" cellpadding="4" cellspacing="0">
+<tr>
+    <th>Name</th>
+    <th>Contact</th>
+    <th>State</th>
+    <th>Address</th>
+    <th>Outstanding Due</th>
+    <th>GSTIN</th>
+    <th>Actions</th>
+</tr>
+{% for vendor in vendors %}
+<tr>
+    <td>{{ vendor.name }}</td>
+    <td>{{ vendor.contact_number }}</td>
+    <td>{{ vendor.state|default:"-" }}</td>
+    <td>{{ vendor.address|default:"-" }}</td>
+    <td>{{ vendor.outstanding_due }}</td>
+    <td>{{ vendor.gstin|default:"-" }}</td> 
+    <td><a href="{% url 'vendor_edit' vendor.pk %}">Edit</a></td>
+</tr>
+{% empty %}
+<tr><td colspan="5">No vendors found.</td></tr>
+{% endfor %}
+</table>

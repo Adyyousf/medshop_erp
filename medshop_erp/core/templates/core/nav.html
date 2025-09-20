@@ -1,0 +1,26 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-3">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="{% url 'home' %}">{{ shop_name }}</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#erpNavbar" aria-controls="erpNavbar" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="erpNavbar">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'new_sale' %}">New Sale</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'new_purchase' %}">New Purchase</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'stock_list' %}">Stock</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'product_list' %}">Products</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'customer_list' %}">Customers</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'vendor_list' %}">Vendors</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'analytics_dashboard' %}">Analytics</a></li>
+      </ul>
+      <div class="d-flex">
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-light">Logout</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</nav>
